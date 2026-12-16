@@ -1,0 +1,15 @@
+# Cau hinh deploy len Render (https://render.com) bang Docker.
+# 3 bien DB_URL / DB_USER / DB_PASS dien tren trang quan tri cua Render,
+# khong ghi mat khau vao file nay.
+services:
+  - type: web
+    name: ankhuya
+    runtime: docker
+    plan: free
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
