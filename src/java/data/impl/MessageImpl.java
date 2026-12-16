@@ -154,25 +154,31 @@ public class MessageImpl implements MessageDao {
         List<Conversation> list = new ArrayList<>();
         // Moi khach 1 dong: tin nhan moi nhat giua khach do voi admin
         // + so tin khach gui ma admin chua doc. Moi nhat len dau.
-        String sql = "select u.id as user_id, u.name as user_name, "
-                + "m.content as last_message, "
-                + "date_format(m.created_at, '%H:%i - %d/%m/%Y') as last_time, "
+        // Viet bang truy van con trong SELECT thay vi JOIN ... ON (subquery)
+        // vi TiDB Cloud khong chay duoc dang JOIN do, hop thu se trong tron
+        // du van dem dung so tin chua doc.
+        String pair = "(sender_id = u.id and receiver_id = ?) "
+                + "or (sender_id = ? and receiver_id = u.id)";
+        String sql = "select * from ("
+                + "select u.id as user_id, u.name as user_name, "
+                + "(select content from messages where " + pair
+                + " order by id desc limit 1) as last_message, "
+                + "(select date_format(created_at, '%H:%i - %d/%m/%Y') "
+                + " from messages where " + pair
+                + " order by id desc limit 1) as last_time, "
                 + "(select count(*) from messages "
-                + " where sender_id = u.id and receiver_id = ? and is_read = 0) as unread "
-                + "from users u "
-                + "join messages m on m.id = (select max(id) from messages "
-                + " where (sender_id = u.id and receiver_id = ?) "
-                + "    or (sender_id = ? and receiver_id = u.id)) "
-                + "where u.role <> 'admin' "
-                + "order by m.id desc";
+                + " where sender_id = u.id and receiver_id = ? and is_read = 0) as unread, "
+                + "(select max(id) from messages where " + pair + ") as last_id "
+                + "from users u where u.role <> 'admin'"
+                + ") t where t.last_id is not null order by t.last_id desc";
         try (Connection con = MySQLDriver.getConnection()) {
             if (con == null) {
                 return list;
             }
             try (PreparedStatement sttm = con.prepareStatement(sql)) {
-                sttm.setInt(1, adminId);
-                sttm.setInt(2, adminId);
-                sttm.setInt(3, adminId);
+                for (int i = 1; i <= 7; i++) {
+                    sttm.setInt(i, adminId);
+                }
                 try (ResultSet rs = sttm.executeQuery()) {
                     while (rs.next()) {
                         list.add(new Conversation(
