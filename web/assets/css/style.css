@@ -172,3 +172,16 @@ body {
 .status-select { width: auto; min-width: 128px; border-radius: 999px; font-weight: 700; cursor: pointer; }
 .status-select.status-new { background-color: #fff1e6; border-color: var(--accent-2); color: #b35c00; }
 .status-select.status-done { background-color: #e6f4ea; border-color: #34a853; color: #137333; }
+
+/* Mon het hang: anh xam + nhan "Het mon" tren anh */
+.food-img-wrap { position: relative; }
+.food-card .food-img-soldout { filter: grayscale(80%); opacity: .7; }
+.soldout-badge {
+    position: absolute; top: .6rem; left: .6rem;
+    background: #c0392b; color: #fff; font-weight: 700; font-size: .85rem;
+    padding: .2rem .65rem; border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+/* Bang quan ly mon an (admin) */
+.product-thumb { width: 64px; height: 48px; object-fit: cover; border-radius: .5rem; }
+.stock-input { width: 5.5rem; }

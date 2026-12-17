@@ -121,4 +121,55 @@ public class ProductImpl implements ProductDao {
             System.getLogger(ProductImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
     }
+
+    public boolean updateQuantity(int id, int quantity){
+        String sql="update products set quantity = ? where id = ?";
+        try (Connection con = MySQLDriver.getConnection()) {
+            if (con == null) {
+                return false;
+            }
+            try (PreparedStatement sttm = con.prepareStatement(sql)) {
+                sttm.setInt(1, quantity);
+                sttm.setInt(2, id);
+                return sttm.executeUpdate() > 0;
+            }
+        } catch (SQLException ex) {
+            System.getLogger(ProductImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        return false;
+    }
+
+    public boolean updateStatus(int id, boolean status){
+        String sql="update products set status = ? where id = ?";
+        try (Connection con = MySQLDriver.getConnection()) {
+            if (con == null) {
+                return false;
+            }
+            try (PreparedStatement sttm = con.prepareStatement(sql)) {
+                sttm.setBoolean(1, status);
+                sttm.setInt(2, id);
+                return sttm.executeUpdate() > 0;
+            }
+        } catch (SQLException ex) {
+            System.getLogger(ProductImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        return false;
+    }
+
+    public boolean delete(int id){
+        String sql="delete from products where id = ?";
+        try (Connection con = MySQLDriver.getConnection()) {
+            if (con == null) {
+                return false;
+            }
+            try (PreparedStatement sttm = con.prepareStatement(sql)) {
+                sttm.setInt(1, id);
+                return sttm.executeUpdate() > 0;
+            }
+        } catch (SQLException ex) {
+            // Mon da co trong don hang thi khoa ngoai chan xoa; servlet se bao admin an mon thay vi xoa.
+            System.getLogger(ProductImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        return false;
+    }
 }

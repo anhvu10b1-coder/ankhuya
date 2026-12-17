@@ -30,7 +30,10 @@
                       <c:if test="${category.id == product.id_category && product.status==true}">
                         <div class="col-lg-3 col-md-6 d-flex">
                         <div class="card food-card w-100 my-2">
-                            <img src="./assets/images/${product.image}"  class="card-img-top food-img" />
+                            <div class="food-img-wrap">
+                                <img src="./assets/images/${product.image}" class="card-img-top food-img${product.quantity <= 0 ? ' food-img-soldout' : ''}" alt="${product.name}" />
+                                <c:if test="${product.quantity <= 0}"><span class="soldout-badge">Hết món</span></c:if>
+                            </div>
                             <div class="card-body d-flex flex-column">
                                 <h5 class="card-type">${product.name}</h5>
                                 <p><span class="food-price">${product.price} VNĐ</span></p>
@@ -69,10 +72,13 @@
                 </header>
                 <div class="row">
                     <c:forEach items="${lstProduct}" var="product">
-                      <c:if test="${category.id == product.id_category}">
+                      <c:if test="${category.id == product.id_category && product.status==true}">
                         <div class="col-lg-3 col-md-6 d-flex">
                         <div class="card food-card w-100 my-2">
-                            <img src="./assets/images/${product.image}"  class="card-img-top food-img" />
+                            <div class="food-img-wrap">
+                                <img src="./assets/images/${product.image}" class="card-img-top food-img${product.quantity <= 0 ? ' food-img-soldout' : ''}" alt="${product.name}" />
+                                <c:if test="${product.quantity <= 0}"><span class="soldout-badge">Hết món</span></c:if>
+                            </div>
                             <div class="card-body d-flex flex-column">
                                 <h5 class="card-type">${product.name}</h5>
                                 <p><span class="food-price">${product.price} VNĐ</span></p>

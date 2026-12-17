@@ -41,6 +41,7 @@
                     </a>
                     <ul class="dropdown-menu">
                         <c:if test="${user.role=='admin'}">
+                        <li><a class="dropdown-item" href="products">Quản lý món ăn</a></li>
                         <li><a class="dropdown-item" href="addproduct">Thêm món ăn</a></li>
                         <li><a class="dropdown-item" href="revenue">Doanh thu</a></li>
                         </c:if>

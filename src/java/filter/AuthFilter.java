@@ -16,13 +16,13 @@ import model.User;
 
 /**
  * Only logged-in users may view the products (/home), the cart (/cart)
- * and chat (/chat, /chat/send, /chat/messages); adding products
- * (/addproduct) and revenue (/revenue) are admin only.
+ * and chat (/chat, /chat/send, /chat/messages); adding/managing products
+ * (/addproduct, /products) and revenue (/revenue) are admin only.
  * Anyone else is sent to the login page. Also exposes the cart size to the
  * navbar as request attribute "cartCount" and the unread chat count as
  * "unreadCount" (badge next to the chat link).
  */
-@WebFilter(filterName = "AuthFilter", urlPatterns = {"/home", "/cart", "/addproduct", "/checkout", "/order_success", "/revenue", "/chat", "/chat/send", "/chat/messages"})
+@WebFilter(filterName = "AuthFilter", urlPatterns = {"/home", "/cart", "/addproduct", "/products", "/checkout", "/order_success", "/revenue", "/chat", "/chat/send", "/chat/messages"})
 public class AuthFilter implements Filter {
 
     @Override
@@ -36,7 +36,7 @@ public class AuthFilter implements Filter {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
-        if ((request.getServletPath().equals("/addproduct") || request.getServletPath().equals("/revenue")) && !"admin".equals(user.getRole())) {
+        if ((request.getServletPath().equals("/addproduct") || request.getServletPath().equals("/products") || request.getServletPath().equals("/revenue")) && !"admin".equals(user.getRole())) {
             response.sendRedirect(request.getContextPath() + "/home"); // admin only
             return;
         }
