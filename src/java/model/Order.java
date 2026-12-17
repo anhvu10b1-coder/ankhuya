@@ -8,6 +8,8 @@ public class Order {
     private int id;
     private int userId;
     private String userName;
+    private String phone;
+    private String address;
     private String note;
     private double total;
     private String status;
@@ -17,10 +19,12 @@ public class Order {
     public Order() {
     }
 
-    public Order(int id, int userId, String userName, String note, double total, String status, Timestamp createdAt) {
+    public Order(int id, int userId, String userName, String phone, String address, String note, double total, String status, Timestamp createdAt) {
         this.id = id;
         this.userId = userId;
         this.userName = userName;
+        this.phone = phone;
+        this.address = address;
         this.note = note;
         this.total = total;
         this.status = status;
@@ -37,6 +41,14 @@ public class Order {
 
     public String getUserName() {
         return userName;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public String getAddress() {
+        return address;
     }
 
     public String getNote() {

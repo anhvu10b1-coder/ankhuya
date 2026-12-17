@@ -18,7 +18,7 @@ import model.TopProduct;
  */
 public class OrderImpl implements OrderDao {
 
-    public int createOrder(int userId, String note, List<CartItem> items) {
+    public int createOrder(int userId, String phone, String address, String note, List<CartItem> items) {
         if (items == null || items.isEmpty()) {
             return -1;
         }
@@ -33,11 +33,13 @@ public class OrderImpl implements OrderDao {
         int orderId = -1;
         try {
             con.setAutoCommit(false);
-            String sqlOrder = "insert into orders(user_id, note, total, status) values(?, ?, ?, 'Mới')";
+            String sqlOrder = "insert into orders(user_id, phone, address, note, total, status) values(?, ?, ?, ?, ?, 'Mới')";
             try (PreparedStatement sttm = con.prepareStatement(sqlOrder, Statement.RETURN_GENERATED_KEYS)) {
                 sttm.setInt(1, userId);
-                sttm.setString(2, note);
-                sttm.setDouble(3, total);
+                sttm.setString(2, phone);
+                sttm.setString(3, address);
+                sttm.setString(4, note);
+                sttm.setDouble(5, total);
                 sttm.executeUpdate();
                 try (ResultSet keys = sttm.getGeneratedKeys()) {
                     if (keys.next()) {
@@ -85,15 +87,21 @@ public class OrderImpl implements OrderDao {
         if (con == null) {
             return lstOrder;
         }
-        String sql = "select o.*, u.name as user_name from orders o "
+        String sql = "select o.*, u.name as user_name, u.phone as user_phone from orders o "
                 + "join users u on o.user_id = u.id order by o.created_at desc, o.id desc";
         try (PreparedStatement sttm = con.prepareStatement(sql);
              ResultSet rs = sttm.executeQuery()) {
             while (rs.next()) {
+                String phone = rs.getString("phone");
+                if (phone == null || phone.isBlank()) {
+                    phone = rs.getString("user_phone"); // don cu chua co sdt giao hang thi lay sdt tai khoan
+                }
                 Order order = new Order(
                         rs.getInt("id"),
                         rs.getInt("user_id"),
                         rs.getString("user_name"),
+                        phone,
+                        rs.getString("address"),
                         rs.getString("note"),
                         rs.getDouble("total"),
                         rs.getString("status"),

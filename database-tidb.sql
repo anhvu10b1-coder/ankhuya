@@ -63,16 +63,18 @@ INSERT INTO `users` (`id`, `name`, `email`, `phone`, `password`, `role`) VALUES
 CREATE TABLE `orders` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
+  `phone` varchar(15) DEFAULT NULL,
+  `address` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `note` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `total` double NOT NULL DEFAULT 0,
   `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Mới',
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-INSERT INTO `orders` (`id`, `user_id`, `note`, `total`, `status`, `created_at`) VALUES
-(1, 1, 'Giao nhanh giúp mình', 144000, 'Hoàn thành', DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL '22:15:00' HOUR_SECOND)),
-(2, 1, 'Không cay', 148000, 'Hoàn thành', DATE_ADD(CURDATE(), INTERVAL '00:30:00' HOUR_SECOND)),
-(3, 2, '', 189000, 'Mới', DATE_ADD(CURDATE(), INTERVAL '01:45:00' HOUR_SECOND));
+INSERT INTO `orders` (`id`, `user_id`, `phone`, `address`, `note`, `total`, `status`, `created_at`) VALUES
+(1, 1, '0913333333', '12 Lê Lợi, phường Phú Hội, TP. Huế', 'Giao nhanh giúp mình', 144000, 'Hoàn thành', DATE_ADD(DATE_SUB(CURDATE(), INTERVAL 1 DAY), INTERVAL '22:15:00' HOUR_SECOND)),
+(2, 1, '0913333333', '12 Lê Lợi, phường Phú Hội, TP. Huế', 'Không cay', 148000, 'Hoàn thành', DATE_ADD(CURDATE(), INTERVAL '00:30:00' HOUR_SECOND)),
+(3, 2, '0903333333', '45 Nguyễn Huệ, phường Vĩnh Ninh, TP. Huế', '', 189000, 'Mới', DATE_ADD(CURDATE(), INTERVAL '01:45:00' HOUR_SECOND));
 CREATE TABLE `order_items` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `order_id` int(11) NOT NULL,

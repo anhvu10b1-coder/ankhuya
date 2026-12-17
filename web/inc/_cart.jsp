@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
+<%@taglib uri="jakarta.tags.functions" prefix="fn" %>
 <section class="py-5">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -65,9 +66,22 @@
                     </form>
                     <div class="text-end">
                         <h4>Tổng cộng: <span class="cart-total">${cartTotal} VNĐ</span></h4>
-                        <form action="checkout" method="post" class="mt-2">
-                            <input type="text" name="note" class="form-control mb-2" maxlength="500" placeholder="Ghi chú / địa chỉ giao hàng (không bắt buộc)"/>
-                            <button type="submit" class="btn btn-primary btn-lg">Đặt hàng</button>
+                        <form action="checkout" method="post" class="mt-2 text-start">
+                            <label class="form-label mb-1" for="checkout-phone">Số điện thoại giao hàng</label>
+                            <input id="checkout-phone" type="tel" name="phone" class="form-control mb-2" maxlength="11"
+                                   pattern="[0-9]{9,11}" required placeholder="Ví dụ: 0913333333"
+                                   value="${fn:escapeXml(not empty checkoutPhone ? checkoutPhone : user.phone)}"/>
+                            <label class="form-label mb-1" for="checkout-address">Địa chỉ giao hàng</label>
+                            <input id="checkout-address" type="text" name="address" class="form-control mb-2" maxlength="500"
+                                   required placeholder="Số nhà, đường, phường/xã, quận/huyện"
+                                   value="${fn:escapeXml(checkoutAddress)}"/>
+                            <label class="form-label mb-1" for="checkout-note">Ghi chú (không bắt buộc)</label>
+                            <input id="checkout-note" type="text" name="note" class="form-control mb-3" maxlength="500"
+                                   placeholder="Ví dụ: không cay, giao nhanh giúp mình"
+                                   value="${fn:escapeXml(checkoutNote)}"/>
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary btn-lg">Đặt hàng</button>
+                            </div>
                         </form>
                     </div>
                 </div>

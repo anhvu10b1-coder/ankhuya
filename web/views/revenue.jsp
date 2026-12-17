@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
+<%@taglib uri="jakarta.tags.functions" prefix="fn" %>
 <jsp:include page="../inc/header.jsp" />
 <jsp:include page="../inc/navbar.jsp" />
 <section class="py-5">
@@ -133,7 +134,12 @@
                                     <c:forEach items="${lstOrder}" var="order">
                                         <tr>
                                             <td>#${order.id}</td>
-                                            <td>${order.userName}</td>
+                                            <td>
+                                                ${fn:escapeXml(order.userName)}
+                                                <c:if test="${not empty order.phone}"><br/><small>📞 <a href="tel:${fn:escapeXml(order.phone)}">${fn:escapeXml(order.phone)}</a></small></c:if>
+                                                <c:if test="${not empty order.address}"><br/><small class="text-muted">📍 ${fn:escapeXml(order.address)}</small></c:if>
+                                                <c:if test="${not empty order.note}"><br/><small class="text-muted">Ghi chú: ${fn:escapeXml(order.note)}</small></c:if>
+                                            </td>
                                             <td>${order.createdAt}</td>
                                             <td>
                                                 <c:forEach items="${order.items}" var="item" varStatus="st">

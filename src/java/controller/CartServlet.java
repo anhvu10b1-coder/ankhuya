@@ -25,6 +25,9 @@ public class CartServlet extends HttpServlet {
         request.setAttribute("cartTotal", CartUtils.getCartTotal(request.getSession()));
         request.setAttribute("cartMessage", request.getSession().getAttribute("cartMessage"));
         request.getSession().removeAttribute("cartMessage");
+        request.setAttribute("checkoutPhone", request.getSession().getAttribute("checkoutPhone"));
+        request.setAttribute("checkoutAddress", request.getSession().getAttribute("checkoutAddress"));
+        request.setAttribute("checkoutNote", request.getSession().getAttribute("checkoutNote"));
         request.getRequestDispatcher("/views/cart.jsp").forward(request, response);
     }
 

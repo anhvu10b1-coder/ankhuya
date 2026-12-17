@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
+<%@taglib uri="jakarta.tags.functions" prefix="fn" %>
 <jsp:include page="../inc/header.jsp" />
 <jsp:include page="../inc/navbar.jsp" />
 <section class="py-5">
@@ -12,6 +13,10 @@
                     <p>Mã đơn hàng: <strong>#${sessionScope.orderId}</strong></p>
                     <p>Số món: <strong>${sessionScope.orderItemCount}</strong></p>
                     <p>Tổng tiền: <strong><span class="cart-total">${sessionScope.orderTotal} VNĐ</span></strong></p>
+                    <c:if test="${not empty sessionScope.orderAddress}">
+                        <p>Giao đến: <strong>${fn:escapeXml(sessionScope.orderAddress)}</strong><br/>
+                        Số điện thoại: <strong>${fn:escapeXml(sessionScope.orderPhone)}</strong></p>
+                    </c:if>
                     <c:if test="${not empty sessionScope.orderNote}">
                         <div class="alert alert-warning">${sessionScope.orderNote}</div>
                     </c:if>

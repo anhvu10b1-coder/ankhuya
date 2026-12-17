@@ -49,12 +49,26 @@ public class CheckoutServlet extends HttpServlet {
             return;
         }
 
-        String note = request.getParameter("note");
-        if (note != null) {
-            note = note.trim();
-            if (note.length() > 500) {
-                note = note.substring(0, 500);
-            }
+        String phone = trim(request.getParameter("phone"));
+        if (phone.isEmpty()) {
+            phone = user.getPhone() == null ? "" : user.getPhone();
+        }
+        String address = trim(request.getParameter("address"));
+        String note = trim(request.getParameter("note"));
+        if (note.length() > 500) {
+            note = note.substring(0, 500);
+        }
+        if (!phone.matches("^[0-9]{9,11}$")) {
+            session.setAttribute("cartMessage", "Bạn nhập số điện thoại giao hàng gồm 9 - 11 chữ số nhé.");
+            keepCheckoutInput(session, phone, address, note);
+            response.sendRedirect("cart");
+            return;
+        }
+        if (address.length() < 5 || address.length() > 500) {
+            session.setAttribute("cartMessage", "Bạn nhập địa chỉ giao hàng để quán giao món tận nơi nhé.");
+            keepCheckoutInput(session, phone, address, note);
+            response.sendRedirect("cart");
+            return;
         }
 
         // Doc lai gia va ton kho that tu DB, cat so luong theo ton kho.
@@ -81,7 +95,7 @@ public class CheckoutServlet extends HttpServlet {
             total += item.getSubTotal();
         }
 
-        int orderId = Database.getOrderDao().createOrder(user.getId(), note, freshItems);
+        int orderId = Database.getOrderDao().createOrder(user.getId(), phone, address, note, freshItems);
         if (orderId <= 0) {
             session.setAttribute("cartMessage", "Đặt hàng chưa thành công, bạn thử lại sau ít phút nhé.");
             response.sendRedirect("cart");
@@ -97,11 +111,26 @@ public class CheckoutServlet extends HttpServlet {
         session.setAttribute("orderId", orderId);
         session.setAttribute("orderTotal", total);
         session.setAttribute("orderItemCount", freshItems.size());
+        session.setAttribute("orderPhone", phone);
+        session.setAttribute("orderAddress", address);
+        session.removeAttribute("checkoutPhone");
+        session.removeAttribute("checkoutAddress");
+        session.removeAttribute("checkoutNote");
         if (!unavailable.isEmpty()) {
             session.setAttribute("orderNote", "Lưu ý: " + String.join(", ", unavailable) + " đã hết hàng nên không có trong đơn này.");
         } else {
             session.removeAttribute("orderNote");
         }
         response.sendRedirect("order_success");
+    }
+
+    private void keepCheckoutInput(HttpSession session, String phone, String address, String note) {
+        session.setAttribute("checkoutPhone", phone);
+        session.setAttribute("checkoutAddress", address);
+        session.setAttribute("checkoutNote", note);
+    }
+
+    private static String trim(String s) {
+        return s == null ? "" : s.trim();
     }
 }

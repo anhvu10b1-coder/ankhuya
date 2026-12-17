@@ -10,7 +10,7 @@ import model.TopProduct;
 /** Truy van don hang va thong ke doanh thu cho trang admin. */
 public interface OrderDao {
     /** Tao don hang + cac dong mon trong 1 transaction, tra ve id don moi (<=0 neu loi). */
-    public int createOrder(int userId, String note, List<CartItem> items);
+    public int createOrder(int userId, String phone, String address, String note, List<CartItem> items);
 
     /** Tat ca don hang (moi nhat truoc), kem ten khach va cac dong mon. */
     public List<Order> findAll();
