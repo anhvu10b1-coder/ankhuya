@@ -87,27 +87,37 @@ public class OrderImpl implements OrderDao {
         if (con == null) {
             return lstOrder;
         }
-        String sql = "select o.*, u.name as user_name, u.phone as user_phone from orders o "
+        // Liet ke cot ro rang, dat ten rieng cho sdt giao hang va sdt tai khoan:
+        // ca hai bang orders va users deu co cot "phone", de nguyen thi
+        // TiDB/JDBC co the tra loi va danh sach don thanh trong.
+        String sql = "select o.id, o.user_id, o.phone as delivery_phone, "
+                + "o.address as delivery_address, o.note, o.total, o.status, o.created_at, "
+                + "u.name as user_name, u.phone as user_phone from orders o "
                 + "join users u on o.user_id = u.id order by o.created_at desc, o.id desc";
-        try (PreparedStatement sttm = con.prepareStatement(sql);
-             ResultSet rs = sttm.executeQuery()) {
-            while (rs.next()) {
-                String phone = rs.getString("phone");
-                if (phone == null || phone.isBlank()) {
-                    phone = rs.getString("user_phone"); // don cu chua co sdt giao hang thi lay sdt tai khoan
+        try {
+            try (PreparedStatement sttm = con.prepareStatement(sql);
+                 ResultSet rs = sttm.executeQuery()) {
+                while (rs.next()) {
+                    String phone = rs.getString("delivery_phone");
+                    if (phone == null || phone.isBlank()) {
+                        phone = rs.getString("user_phone"); // don cu chua co sdt giao hang thi lay sdt tai khoan
+                    }
+                    lstOrder.add(new Order(
+                            rs.getInt("id"),
+                            rs.getInt("user_id"),
+                            rs.getString("user_name"),
+                            phone,
+                            rs.getString("delivery_address"),
+                            rs.getString("note"),
+                            rs.getDouble("total"),
+                            rs.getString("status"),
+                            rs.getTimestamp("created_at")));
                 }
-                Order order = new Order(
-                        rs.getInt("id"),
-                        rs.getInt("user_id"),
-                        rs.getString("user_name"),
-                        phone,
-                        rs.getString("address"),
-                        rs.getString("note"),
-                        rs.getDouble("total"),
-                        rs.getString("status"),
-                        rs.getTimestamp("created_at"));
+            }
+            // Doc xong danh sach don moi lay chi tiet mon, khong chay truy van
+            // long nhau trong luc dang doc ket qua cua truy van truoc.
+            for (Order order : lstOrder) {
                 order.setItems(findItemsByOrderId(con, order.getId()));
-                lstOrder.add(order);
             }
         } catch (SQLException ex) {
             System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);

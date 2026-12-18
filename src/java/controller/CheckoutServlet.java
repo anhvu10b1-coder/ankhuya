@@ -111,6 +111,10 @@ public class CheckoutServlet extends HttpServlet {
         session.setAttribute("orderId", orderId);
         session.setAttribute("orderTotal", total);
         session.setAttribute("orderItemCount", freshItems.size());
+        session.setAttribute("qrUrl", "https://img.vietqr.io/image/970422-0342705492-compact2.png"
+                + "?amount=" + Math.round(total)
+                + "&addInfo=ANKHUYA%20" + orderId
+                + "&accountName=NGUYEN%20HOANG%20ANH%20VU");
         session.setAttribute("orderPhone", phone);
         session.setAttribute("orderAddress", address);
         session.removeAttribute("checkoutPhone");
