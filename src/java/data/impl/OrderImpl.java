@@ -82,37 +82,28 @@ public class OrderImpl implements OrderDao {
     }
 
     public List<Order> findAll() {
+        return findOrders(-1);
+    }
+
+    public List<Order> findByUserId(int userId) {
+        return findOrders(userId);
+    }
+
+    /** userId <= 0 lay tat ca don (admin), nguoc lai chi don cua khach do. */
+    private List<Order> findOrders(int userId) {
         List<Order> lstOrder = new ArrayList<>();
         Connection con = MySQLDriver.getConnection();
         if (con == null) {
             return lstOrder;
         }
-        // Liet ke cot ro rang, dat ten rieng cho sdt giao hang va sdt tai khoan:
-        // ca hai bang orders va users deu co cot "phone", de nguyen thi
-        // TiDB/JDBC co the tra loi va danh sach don thanh trong.
-        String sql = "select o.id, o.user_id, o.phone as delivery_phone, "
-                + "o.address as delivery_address, o.note, o.total, o.status, o.created_at, "
-                + "u.name as user_name, u.phone as user_phone from orders o "
-                + "join users u on o.user_id = u.id order by o.created_at desc, o.id desc";
         try {
-            try (PreparedStatement sttm = con.prepareStatement(sql);
-                 ResultSet rs = sttm.executeQuery()) {
-                while (rs.next()) {
-                    String phone = rs.getString("delivery_phone");
-                    if (phone == null || phone.isBlank()) {
-                        phone = rs.getString("user_phone"); // don cu chua co sdt giao hang thi lay sdt tai khoan
-                    }
-                    lstOrder.add(new Order(
-                            rs.getInt("id"),
-                            rs.getInt("user_id"),
-                            rs.getString("user_name"),
-                            phone,
-                            rs.getString("delivery_address"),
-                            rs.getString("note"),
-                            rs.getDouble("total"),
-                            rs.getString("status"),
-                            rs.getTimestamp("created_at")));
-                }
+            try {
+                lstOrder = queryOrders(con, true, userId);
+            } catch (SQLException ex) {
+                // Database cu chua chay ALTER them cot payment_status thi
+                // van hien danh sach don, mac dinh "Chưa thanh toán".
+                // Chi khi admin bam danh dau moi can cot nay that su.
+                lstOrder = queryOrders(con, false, userId);
             }
             // Doc xong danh sach don moi lay chi tiet mon, khong chay truy van
             // long nhau trong luc dang doc ket qua cua truy van truoc.
@@ -125,6 +116,48 @@ public class OrderImpl implements OrderDao {
             try {
                 con.close();
             } catch (SQLException ignored) {
+            }
+        }
+        return lstOrder;
+    }
+
+    private List<Order> queryOrders(Connection con, boolean withPaymentStatus, int userId) throws SQLException {
+        List<Order> lstOrder = new ArrayList<>();
+        // Liet ke cot ro rang, dat ten rieng cho sdt giao hang va sdt tai khoan:
+        // ca hai bang orders va users deu co cot "phone", de nguyen thi
+        // TiDB/JDBC co the tra loi va danh sach don thanh trong.
+        String paymentColumn = withPaymentStatus ? "o.payment_status, " : "";
+        String sql = "select o.id, o.user_id, o.phone as delivery_phone, "
+                + "o.address as delivery_address, o.note, o.total, o.status, "
+                + paymentColumn
+                + "o.created_at, u.name as user_name, u.phone as user_phone from orders o "
+                + "join users u on o.user_id = u.id "
+                + (userId > 0 ? "where o.user_id = ? " : "")
+                + "order by o.created_at desc, o.id desc";
+        try (PreparedStatement sttm = con.prepareStatement(sql)) {
+            if (userId > 0) {
+                sttm.setInt(1, userId);
+            }
+            try (ResultSet rs = sttm.executeQuery()) {
+            while (rs.next()) {
+                String phone = rs.getString("delivery_phone");
+                if (phone == null || phone.isBlank()) {
+                    phone = rs.getString("user_phone");
+                }
+                String paymentStatus = withPaymentStatus
+                        ? rs.getString("payment_status") : "Chưa thanh toán";
+                lstOrder.add(new Order(
+                        rs.getInt("id"),
+                        rs.getInt("user_id"),
+                        rs.getString("user_name"),
+                        phone,
+                        rs.getString("delivery_address"),
+                        rs.getString("note"),
+                        rs.getDouble("total"),
+                        rs.getString("status"),
+                        paymentStatus,
+                        rs.getTimestamp("created_at")));
+            }
             }
         }
         return lstOrder;
@@ -179,6 +212,27 @@ public class OrderImpl implements OrderDao {
         String sql = "update orders set status = ? where id = ?";
         try (PreparedStatement sttm = con.prepareStatement(sql)) {
             sttm.setString(1, status);
+            sttm.setInt(2, orderId);
+            return sttm.executeUpdate() > 0;
+        } catch (SQLException ex) {
+            System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        } finally {
+            try {
+                con.close();
+            } catch (SQLException ignored) {
+            }
+        }
+        return false;
+    }
+
+    public boolean updatePaymentStatus(int orderId, String paymentStatus) {
+        Connection con = MySQLDriver.getConnection();
+        if (con == null) {
+            return false;
+        }
+        String sql = "update orders set payment_status = ? where id = ?";
+        try (PreparedStatement sttm = con.prepareStatement(sql)) {
+            sttm.setString(1, paymentStatus);
             sttm.setInt(2, orderId);
             return sttm.executeUpdate() > 0;
         } catch (SQLException ex) {

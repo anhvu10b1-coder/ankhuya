@@ -39,6 +39,7 @@ public class RevenueServlet extends HttpServlet {
         request.setAttribute("topProducts", topProducts);
         request.setAttribute("bestSeller", topProducts.isEmpty() ? null : topProducts.get(0));
         request.setAttribute("lstOrder", orderDao.findAll());
+        request.setAttribute("paymentError", "1".equals(request.getParameter("paymentError")));
         request.setAttribute("title", "Doanh thu — Ăn Khuya");
         request.getRequestDispatcher("/views/revenue.jsp").forward(request, response);
     }
@@ -48,12 +49,20 @@ public class RevenueServlet extends HttpServlet {
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
         String status = request.getParameter("status");
+        String paymentStatus = request.getParameter("paymentStatus");
         int orderId = parseInt(request.getParameter("orderId"), -1);
-        // Chi nhan 2 trang thai cua don hang, tranh ghi chuoi la vao database
-        if (orderId > 0 && ("Mới".equals(status) || "Hoàn thành".equals(status))) {
+        boolean paymentFailed = false;
+        // Chi nhan cac trang thai co san, tranh ghi chuoi la vao database
+        if (orderId > 0 && ("Mới".equals(status) || "Đã nhận".equals(status) || "Hoàn thành".equals(status))) {
             Database.getOrderDao().updateStatus(orderId, status);
         }
-        response.sendRedirect(request.getContextPath() + "/revenue");
+        if (orderId > 0 && ("Chưa thanh toán".equals(paymentStatus)
+                || "Đã thanh toán".equals(paymentStatus))) {
+            paymentFailed = !Database.getOrderDao().updatePaymentStatus(orderId, paymentStatus);
+        }
+        String target = request.getContextPath() + "/revenue"
+                + (paymentFailed ? "?paymentError=1" : "");
+        response.sendRedirect(target);
     }
 
     private int parseInt(String value, int fallback) {

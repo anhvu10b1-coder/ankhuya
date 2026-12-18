@@ -119,6 +119,9 @@
         </c:choose>
 
         <!-- Don hang gan day -->
+        <c:if test="${paymentError}">
+            <div class="alert alert-danger">Chưa lưu được trạng thái thanh toán. Database có thể chưa có cột payment_status — chạy file them-cot-thanh-toan.sql trên TiDB (và MySQL local) rồi thử lại.</div>
+        </c:if>
         <div class="card">
             <div class="card-header"><strong>Đơn hàng gần đây</strong></div>
             <div class="card-body">
@@ -129,7 +132,7 @@
                     <c:otherwise>
                         <div class="table-responsive">
                             <table class="table align-middle mb-0">
-                                <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Món ăn</th><th class="text-end">Tổng tiền</th><th>Trạng thái</th></tr></thead>
+                                <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Món ăn</th><th class="text-end">Tổng tiền</th><th>Trạng thái</th><th>Thanh toán</th></tr></thead>
                                 <tbody>
                                     <c:forEach items="${lstOrder}" var="order">
                                         <tr>
@@ -151,10 +154,22 @@
                                                 <form method="post" action="revenue" class="d-inline">
                                                     <input type="hidden" name="orderId" value="${order.id}"/>
                                                     <select name="status" onchange="this.form.submit()"
-                                                            class="form-select form-select-sm status-select ${order.status == 'Hoàn thành' ? 'status-done' : 'status-new'}"
+                                                            class="form-select form-select-sm status-select ${order.status == 'Hoàn thành' ? 'status-done' : (order.status == 'Đã nhận' ? 'status-received' : 'status-new')}"
                                                             aria-label="Trạng thái đơn #${order.id}">
                                                         <option value="Mới" ${order.status == 'Mới' ? 'selected' : ''}>Mới</option>
+                                                        <option value="Đã nhận" ${order.status == 'Đã nhận' ? 'selected' : ''}>Đã nhận</option>
                                                         <option value="Hoàn thành" ${order.status == 'Hoàn thành' ? 'selected' : ''}>Hoàn thành</option>
+                                                    </select>
+                                                </form>
+                                            </td>
+                                            <td>
+                                                <form method="post" action="revenue" class="d-inline">
+                                                    <input type="hidden" name="orderId" value="${order.id}"/>
+                                                    <select name="paymentStatus" onchange="this.form.submit()"
+                                                            class="form-select form-select-sm status-select ${order.paymentStatus == 'Đã thanh toán' ? 'status-done' : 'status-new'}"
+                                                            aria-label="Thanh toán đơn #${order.id}">
+                                                        <option value="Chưa thanh toán" ${order.paymentStatus == 'Chưa thanh toán' ? 'selected' : ''}>Chưa thanh toán</option>
+                                                        <option value="Đã thanh toán" ${order.paymentStatus == 'Đã thanh toán' ? 'selected' : ''}>Đã thanh toán</option>
                                                     </select>
                                                 </form>
                                             </td>
@@ -163,7 +178,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <p class="text-muted small mt-2 mb-0">Đơn giao xong thì bấm vào ô trạng thái, chọn "Hoàn thành" là hệ thống lưu ngay.</p>
+                        <p class="text-muted small mt-2 mb-0">Đơn mới đến thì chọn "Đã nhận" để khách biết quán đã xác nhận, giao xong chọn "Hoàn thành". Thấy tiền chuyển khoản vào app ngân hàng với nội dung ANKHUYA kèm mã đơn thì chọn "Đã thanh toán" ở cột Thanh toán.</p>
                     </c:otherwise>
                 </c:choose>
             </div>

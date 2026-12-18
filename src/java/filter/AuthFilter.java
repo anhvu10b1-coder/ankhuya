@@ -22,7 +22,7 @@ import model.User;
  * navbar as request attribute "cartCount" and the unread chat count as
  * "unreadCount" (badge next to the chat link).
  */
-@WebFilter(filterName = "AuthFilter", urlPatterns = {"/home", "/cart", "/addproduct", "/products", "/checkout", "/order_success", "/revenue", "/chat", "/chat/send", "/chat/messages"})
+@WebFilter(filterName = "AuthFilter", urlPatterns = {"/home", "/cart", "/addproduct", "/products", "/myorders", "/checkout", "/order_success", "/revenue", "/chat", "/chat/send", "/chat/messages"})
 public class AuthFilter implements Filter {
 
     @Override

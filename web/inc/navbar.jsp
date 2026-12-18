@@ -52,6 +52,12 @@
                   
                   <c:if test="${user!=null}">
                   <li class="nav-item">
+                    <a class="nav-link" href="myorders">Đơn hàng của tôi</a>
+                  </li>
+                  </c:if>
+
+                  <c:if test="${user!=null}">
+                  <li class="nav-item">
                     <a class="nav-link" href="chat">${user.role=='admin' ? 'Tin nhắn khách' : 'Chat với quán'}<c:if test="${unreadCount > 0}"> <span class="cart-badge">${unreadCount}</span></c:if></a>
                   </li>
                   </c:if>

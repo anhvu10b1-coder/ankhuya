@@ -14,9 +14,14 @@ public interface OrderDao {
 
     /** Tat ca don hang (moi nhat truoc), kem ten khach va cac dong mon. */
     public List<Order> findAll();
+    /** Don hang cua mot khach, moi nhat truoc, de khach tu xem trang thai. */
+    public List<Order> findByUserId(int userId);
 
     /** Doi trang thai don hang (admin bam tren trang Doanh thu), vd "Mới" -> "Hoàn thành". */
     public boolean updateStatus(int orderId, String status);
+
+    /** Danh dau thanh toan khi admin thay tien vao tai khoan: "Chưa thanh toán" -> "Đã thanh toán". */
+    public boolean updatePaymentStatus(int orderId, String paymentStatus);
 
     public double getTotalRevenue();
 

@@ -36,7 +36,8 @@
                 </c:otherwise>
             </c:choose>
             <div class="d-flex justify-content-center gap-2 mt-4">
-                <a href="home" class="btn btn-primary">Về trang chủ</a>
+                <a href="myorders" class="btn btn-primary">Xem trạng thái đơn hàng</a>
+                <a href="home" class="btn btn-outline-primary">Về trang chủ</a>
                 <a href="cart" class="btn btn-outline-primary">Xem giỏ hàng</a>
             </div>
         </div>

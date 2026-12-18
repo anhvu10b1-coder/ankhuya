@@ -13,6 +13,7 @@ public class Order {
     private String note;
     private double total;
     private String status;
+    private String paymentStatus;
     private Timestamp createdAt;
     private List<OrderItem> items;
 
@@ -20,6 +21,10 @@ public class Order {
     }
 
     public Order(int id, int userId, String userName, String phone, String address, String note, double total, String status, Timestamp createdAt) {
+        this(id, userId, userName, phone, address, note, total, status, "Chưa thanh toán", createdAt);
+    }
+
+    public Order(int id, int userId, String userName, String phone, String address, String note, double total, String status, String paymentStatus, Timestamp createdAt) {
         this.id = id;
         this.userId = userId;
         this.userName = userName;
@@ -28,6 +33,8 @@ public class Order {
         this.note = note;
         this.total = total;
         this.status = status;
+        this.paymentStatus = (paymentStatus == null || paymentStatus.isBlank())
+                ? "Chưa thanh toán" : paymentStatus;
         this.createdAt = createdAt;
     }
 
@@ -61,6 +68,10 @@ public class Order {
 
     public String getStatus() {
         return status;
+    }
+
+    public String getPaymentStatus() {
+        return paymentStatus;
     }
 
     public Timestamp getCreatedAt() {
